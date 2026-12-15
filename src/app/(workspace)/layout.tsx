@@ -1,0 +1,35 @@
+import { SessionRenewal } from "@/modules/auth/session-renewal";
+import type { ReactNode } from "react";
+
+import Image from "next/image";
+import Link from "next/link";
+
+import { WorkspaceNavigation } from "./workspace-navigation";
+
+export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-svh bg-[#fcf6f7] text-[#432031] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <SessionRenewal />
+      <header className="sticky top-0 z-10 border-b border-[#eadce0] bg-[#fffafa] lg:flex lg:h-svh lg:flex-col lg:border-0 lg:bg-[#4c1c31] lg:text-[#fff5f0]">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-3 px-5 py-3 font-serif text-xl sm:px-8 lg:mx-5 lg:border-b lg:border-white/15 lg:px-0 lg:py-7"
+        >
+          <Image
+            src="/brand/make-my-marriage-emblem.png"
+            alt=""
+            width={40}
+            height={40}
+          />
+          Make My Marriage
+        </Link>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#eadce0] bg-[#fffafa] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:static lg:flex lg:flex-1 lg:border-0 lg:bg-transparent lg:p-4">
+          <WorkspaceNavigation />
+        </div>
+      </header>
+      <div className="min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        {children}
+      </div>
+    </div>
+  );
+}

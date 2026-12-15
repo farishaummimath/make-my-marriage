@@ -20,7 +20,7 @@ ObjectId identifiers; UTC instants and local YYYY-MM-DD wedding dates; INR amoun
 { name: String, email: String, emailVerified?: Date, image?: String }
 ```
 
-Unique email; normalize trim/lowercase in adapter. Google only; no passwords.
+Unique email; normalize trim/lowercase in adapter. Google only; no passwords. Create the verified Google identity and user in one transaction. Never link by email alone.
 
 ## 2. accounts
 

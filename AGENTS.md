@@ -1,5 +1,6 @@
 # Make My Marriage development instructions
 
+- Read [PROJECT_STATUS.md](PROJECT_STATUS.md) before starting work. When progress, blockers, verification results or next steps change, update the tracker before handoff. Date the snapshot, distinguish local work from committed changes and record any failed or skipped checks. Keep feature decisions in DECISIONS.md and the design docs.
 - Read DECISIONS.md and the four docs/ design files before changing feature behaviour. Preserve confirmed V1 decisions and update affected contracts when behaviour changes.
 - Use Node.js 24 LTS and npm. Commit the lockfile with dependency changes. Add dependencies when their feature needs them.
 - Use src/app for routes and layouts, src/modules for feature logic, src/components/ui for shared primitives, and src/lib for server infrastructure and shared utilities. Use Server Components by default and client boundaries where interaction requires them.

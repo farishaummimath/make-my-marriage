@@ -8,14 +8,17 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:check": "node scripts/check-db.mjs"
   },
   "engines": {
     "node": "24.x"
   },
   "private": true,
   "dependencies": {
+    "mongoose": "^9.13.5",
     "next": "16.5.1",
+    "next-auth": "5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

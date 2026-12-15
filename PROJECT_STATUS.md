@@ -1,0 +1,66 @@
+# Make My Marriage V1 status
+
+Updated 15 December 2026. This branch snapshot records the application changes since scaffold commit `c1ad2ed`. Earlier notes describe their status at the time of verification.
+
+**Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
+
+## Commit verification
+
+15 December 2026. Lint, formatting, type checking and the Webpack production build passed on Node.js 24. Turbopack failed to bind its CSS worker port. Browser and Atlas integration checks were not rerun for this commit. The machine-local `.mcp.json` is excluded.
+
+## Progress
+
+| Area               | Status      | Evidence or remaining work                                                                                                                                                                                                                                                                                     |
+| ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project foundation | Complete    | Committed Next.js scaffold, shared page container, styles and npm checks.                                                                                                                                                                                                                                      |
+| Homepage and login | In progress | Local routes for [home](<src/app/(public)/page.tsx>) and [login](<src/app/(public)/login/page.tsx>) exist. Verified the homepage sign-in entry and dashboard preview links in the browser.                                                                                                                     |
+| Authentication     | In progress | Local Auth.js handlers, [MongoDB adapter](src/modules/auth/adapter.ts), hashed session tokens, protected welcome page and sign-out are present. Atlas and browser sign-in, refresh, logout, and the signed-out welcome redirect were verified locally. The sign-in form now requests Google account selection. |
+| Wedding workspace  | In progress | Protected onboarding and initial dashboard are implemented locally. The form validates names, date and location on the server. Creation saves the wedding, unpublished website settings and Admin membership in one transaction. The unique partial membership index enforces one active wedding per account.  |
+| Planning tools     | In progress | The Events page supports private drafts, ceremony templates, and scheduling in IST with UTC storage. Scheduled events appear on the private dashboard. Tasks, shopping, expenses and vendor discovery are planned.                                                                                             |
+| Guest experience   | Planned     | Households, invitations, RSVP, wedding website, themes, gallery and QR uploads.                                                                                                                                                                                                                                |
+| Demo and release   | Planned     | Expiring demo wedding, integration tests, end-to-end tests and release verification.                                                                                                                                                                                                                           |
+| Livestream         | P1          | External YouTube embed.                                                                                                                                                                                                                                                                                        |
+
+## Next steps
+
+1. Verify the visible Google account chooser and confirm a returning sign-in reuses the original account and reaches `/welcome`.
+2. Preserve scheduling fields after validation errors and retest the correction flow. Clarify which homepage features are planned.
+3. Add the versioned wedding API and organiser joining, then expand the dashboard as planning features are implemented.
+
+## Local browser QA on 15 December 2026
+
+Tested the uncommitted localhost preview beyond `c1ad2ed` in Chrome with Playwright. Temporary QA records were cleaned up. No product code changed.
+
+- **Medium severity, lost form entries.** Open Events, save a Haldi draft, expand Schedule event and enter 3 June 2027, 18:30, spaces for the venue name and Lake Road for the address. Press Schedule. The draft remains unscheduled and a generic error appears, but all four fields reset. Preserve the valid entries and identify the venue name as invalid.
+- **Copy issue.** The homepage describes organiser invitations, RSVPs, expenses, shopping, vendors and website sharing as available. The workspace currently offers Overview and Events. Label future features so people know what they can use.
+- **Public pages.** Features, How it works, Dashboard preview, FAQ, three FAQ toggles, login, error messaging and the preview return link worked. Home and login had no horizontal overflow at 320, 390, 768 and 1360 pixels.
+- **Authentication boundary.** Signed-out visits to Welcome, Dashboard, Events and Onboarding reached login. Google opened with the select-account prompt requested and the localhost callback. Google account selection, provider registration, callback and repeat Google login were not completed. Disposable users and sessions created through the app adapter exercised the authenticated UI.
+- **Wedding and events.** At 390 pixels, empty and whitespace submissions failed, corrected onboarding created the wedding and refresh kept the Admin dashboard. Add event, empty draft rejection, Haldi template, draft reload, required schedule fields and custom Family brunch draft worked. The dashboard showed two events, one scheduled and one draft. Only Haldi appeared in the schedule at 12:15 am IST on 3 June 2027 with the correct venue.
+- **Return visits.** At 1360 pixels, onboarding redirected to the existing dashboard. Welcome reopened it. Logout returned home. Back and direct dashboard access reached login. A fresh session for the same test user reopened the saved wedding and logout worked again.
+- **Checks.** All five integration tests passed with the development database. Node 24 lint, typecheck and default production build passed on an isolated source copy. The first build failed with linked dependencies and passed with copied dependencies. Formatting flagged only `.mcp.json`. Initial short Chrome navigation timeouts cleared on retry. Other browsers and physical devices were not tested.
+
+## Verification
+
+15 December 2026 local fixes beyond `c1ad2ed` bind event reads and forms to one wedding, enforce draft versions and future starts, filter upcoming events, provision Google accounts transactionally and refresh browser sessions. Tests require `TEST_MONGODB_URI` targeting `make_my_marriage_test`. After a temporary replica set startup timeout and a stalled test runner, all six tests passed on a fresh isolated replica set. Lint and formatting passed after corrections, with local `.mcp.json` excluded. Type checking and Webpack production build passed. Turbopack still failed to bind its CSS worker port. Next verify live Google sign-in and browser cookie renewal after these changes.
+
+Local code review on 15 December 2026 since `c1ad2ed` found that lint, type checking, the Webpack build and two input tests passed. Formatting flagged `.mcp.json`. Turbopack could not bind its CSS worker port. Three database tests were intentionally skipped without an isolated test database. Follow up on stale event forms, dashboard wedding consistency and session test cleanup.
+
+Local review on 15 December 2026 against changes since `c1ad2ed` found that lint and type checking passed on Node 24. Formatting flagged `.mcp.json` and `tests/integration/auth-session.test.mjs`. Another build held the Next.js lock during both build attempts. The session integration test skipped because the test process had no exported `MONGODB_URI`. Verify browser cookie renewal and first-login recovery before onboarding. End-to-end tests remain pending.
+
+Later local checks verified the Atlas connection and passed the session integration test with `.env.local` loaded. The browser reached `/welcome` after Google sign-in, kept the session after refresh, and routed signed-out users to `/login` after logout. A separate form submission verified that Google receives `prompt=select_account` and the registered localhost callback. Browser verification of the chooser after that change remains pending. Lint, type checking, and `npm run build -- --webpack` passed after the chooser change. No new repository-wide format check was run after that change.
+
+Onboarding checks on 15 December 2026 passed for nonblank inputs, calendar-date validation, concurrent creation, idempotent retry, unpublished website defaults and account-scoped dashboard reads. The transaction test ran against the development Atlas replica set and cleaned up its test records. Signed-out HTTP checks for both onboarding and dashboard returned a redirect to login. The signed-in browser displayed the onboarding form and later reached the private dashboard. The form submission itself was not observed. Lint and type checking passed. The repo-wide formatting check flagged the existing `.mcp.json`. The default Turbopack build failed because its CSS worker could not bind a local port. The Webpack production build passed.
+
+A browser reported a negative timestamp for `Login`, matching [a Next.js development timing bug](https://github.com/vercel/next.js/issues/99032). The local login endpoint returned HTTP 200, signed-out Welcome returned a redirect, and the signed-in browser displayed the onboarding form. The error was not reproduced during these checks. No application code changed.
+
+The development timing error recurred on 15 December 2026. Switched the local walkthrough on port 3000 to the existing Webpack production build with the registered localhost OAuth origin. The signed-in dashboard reloaded successfully with its logout control and without the timing error. The upstream development-mode issue remains open.
+
+The signed-in Welcome page reopened the existing wedding dashboard. Added a shared workspace header with the Stitch emblem, Dashboard, Events and Log out. The Events tests passed for template and date validation, IST-to-UTC conversion, private defaults, cross-wedding isolation, concurrent scheduling and completed-wedding write rejection on development Atlas. The test removed its temporary records. Lint, type checking and the Webpack production build passed. Default Turbopack build was blocked by its local CSS worker port. Repository-wide formatting still flags `.mcp.json`. Restarted the local production preview and verified the logo loaded and the Events link opened the draft form in the signed-in browser.
+
+Reviewed the Stitch desktop and mobile dashboard mockups on 15 December 2026. The local dashboard, onboarding and Events pages are functional first passes. Stitch did not list dedicated onboarding or Events screens in the connected project. The dashboard mockups are available to guide a future visual pass using live V1 data.
+
+The workspace visual pass on 15 December 2026 added a burgundy desktop sidebar, mobile bottom navigation, a wedding overview with an IST calendar-day countdown, live event counts, and schedule cards backed by the signed-in wedding. Onboarding and Events share the same styling. The browser verified the signed-in dashboard at 1360 and 390 pixels without horizontal overflow, the Events route, Overview navigation and the Add event shortcut. The active-wedding account was used, so the new-wedding onboarding screen was not visually rechecked with a fresh account. Lint, type checking and the Webpack production build passed. Default Turbopack could not bind its CSS worker port. The existing `.mcp.json` remains the only repository-wide formatting failure. Changes are local.
+
+On 15 December 2026, the user confirmed Google sign-in was working again after reporting a generic error. The local production preview also had an origin mismatch risk when opened at `127.0.0.1`. Updated login to move both local development and the configured localhost preview to the registered origin before starting OAuth. Added safe Auth.js error categories to server logs. Rebuilt and restarted the preview, then verified the loopback redirect, login response and provider callback. Lint, repository-wide formatting, type checking and the Webpack build passed. Default Turbopack remained blocked by the local CSS worker port. A new real Google callback was not driven by the agent after the restart.
+
+See [V1 decisions](DECISIONS.md) for delivery order and the [PRD](docs/PRD.md) for feature scope.
