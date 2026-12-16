@@ -10,7 +10,10 @@ import { createWedding } from "./service";
 
 export type SetupState = {
   fields?: Partial<
-    Record<"brideName" | "groomName" | "weddingDate" | "location", string[]>
+    Record<
+      "title" | "brideName" | "groomName" | "weddingDate" | "location",
+      string[]
+    >
   >;
   message?: string;
 };
@@ -23,6 +26,7 @@ export async function saveWedding(
   if (!user?.id || !user.email) redirect("/login");
 
   const input = weddingSetupInput.safeParse({
+    title: form.get("title") ?? undefined,
     brideName: form.get("brideName"),
     groomName: form.get("groomName"),
     weddingDate: form.get("weddingDate"),

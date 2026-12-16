@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { logout } from "@/modules/auth/actions";
+import { SignOutForm } from "@/modules/auth/sign-out-form";
 
 const destinations = [
   { href: "/dashboard", label: "Overview" },
@@ -12,16 +12,12 @@ const destinations = [
 
 export function WorkspaceNavigation() {
   const pathname = usePathname();
-  const onboarding = pathname === "/onboarding";
-  const links = onboarding
-    ? [{ href: "/welcome", label: "Welcome" }]
-    : destinations;
   return (
     <nav
       aria-label="Workspace"
       className="grid grid-cols-3 gap-1 lg:flex lg:flex-1 lg:flex-col"
     >
-      {links.map(({ href, label }) => {
+      {destinations.map(({ href, label }) => {
         const active = pathname === href;
         return (
           <Link
@@ -34,14 +30,14 @@ export function WorkspaceNavigation() {
           </Link>
         );
       })}
-      <form action={logout} className="lg:mt-auto">
+      <SignOutForm className="lg:mt-auto">
         <button
           type="submit"
           className="min-h-11 w-full rounded-lg px-2.5 text-sm font-semibold hover:bg-[#f7e5ec] lg:px-4 lg:text-left lg:hover:bg-[#632842]"
         >
           Log out
         </button>
-      </form>
+      </SignOutForm>
     </nav>
   );
 }

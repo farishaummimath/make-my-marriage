@@ -45,6 +45,33 @@ test("wedding setup validates calendar dates and nonblank names and location", (
   }
 });
 
+test("wedding setup rejects dates before today in India", (context) => {
+  context.mock.timers.enable({
+    apis: ["Date"],
+    now: new Date("2026-12-15T18:30:00Z"),
+  });
+  const result = weddingSetupInput.safeParse({
+    ...details,
+    weddingDate: "2026-12-15",
+  });
+  assert.equal(result.success, false);
+  assert.deepEqual(
+    result.error.issues.map(({ path, message }) => ({ path, message })),
+    [
+      {
+        path: ["weddingDate"],
+        message: "Choose today or a future wedding date.",
+      },
+    ],
+  );
+  for (const weddingDate of ["2026-12-16", "2026-12-17"]) {
+    assert.equal(
+      weddingSetupInput.safeParse({ ...details, weddingDate }).success,
+      true,
+    );
+  }
+});
+
 test(
   "concurrent onboarding creates one wedding and one active Admin membership",
   {
@@ -65,7 +92,10 @@ test(
 
     try {
       assert.equal(db.databaseName, "make_my_marriage_test");
-      const first = weddingSetupInput.parse(details);
+      const first = weddingSetupInput.parse({
+        ...details,
+        title: "  Our Celebration  ",
+      });
       const second = {
         ...first,
         requestId: randomUUID(),
@@ -79,6 +109,14 @@ test(
       const savedInput = results[0] === "saved" ? first : second;
 
       assert.equal(await createWedding(account, savedInput), "saved");
+      assert.equal(
+        (await getActiveWedding(account.id)).title,
+        "Our Celebration",
+      );
+      assert.equal(
+        await createWedding(account, { ...savedInput, title: "Other title" }),
+        "request-conflict",
+      );
       assert.equal(
         await createWedding(account, { ...savedInput, location: "Changed" }),
         "request-conflict",

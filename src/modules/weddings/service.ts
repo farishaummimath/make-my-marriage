@@ -12,6 +12,7 @@ type Wedding = {
   bride: { name: string };
   groom: { name: string };
   weddingDate: string;
+  website?: { title?: string };
   location: string;
   slug: string;
   status: "ACTIVE" | "COMPLETED";
@@ -88,6 +89,8 @@ export async function getActiveWedding(accountId: string) {
 
   return {
     id: wedding._id.toHexString(),
+    title:
+      wedding.website?.title || `${wedding.bride.name} & ${wedding.groom.name}`,
     brideName: wedding.bride.name,
     groomName: wedding.groom.name,
     weddingDate: wedding.weddingDate,
@@ -98,7 +101,14 @@ export async function getActiveWedding(accountId: string) {
 
 export async function createWedding(
   account: { id: string; email: string },
-  { brideName, groomName, location, weddingDate, requestId }: WeddingSetupInput,
+  {
+    title,
+    brideName,
+    groomName,
+    location,
+    weddingDate,
+    requestId,
+  }: WeddingSetupInput,
 ) {
   indexes ??= ensureIndexes().catch((error: unknown) => {
     indexes = undefined;
@@ -111,7 +121,15 @@ export async function createWedding(
   const weddingId = new Types.ObjectId();
   const email = account.email.trim().toLowerCase();
   const creationHash = createHash("sha256")
-    .update(JSON.stringify([brideName, groomName, weddingDate, location]))
+    .update(
+      JSON.stringify([
+        brideName,
+        groomName,
+        weddingDate,
+        location,
+        ...(title ? [title] : []),
+      ]),
+    )
     .digest("hex");
   const creationQuery = { createdBy: userId, creationKey: requestId };
   const activeQuery = { userId, status: "ACTIVE" } as const;
@@ -154,7 +172,7 @@ export async function createWedding(
             currency: "INR",
             status: "ACTIVE",
             website: {
-              title: `${brideName} & ${groomName}`,
+              title: title || `${brideName} & ${groomName}`,
               theme: "elegant",
               isPublished: false,
               sections: {

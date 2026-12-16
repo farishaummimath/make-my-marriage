@@ -1,12 +1,57 @@
 # Make My Marriage V1 status
 
-Updated 15 December 2026. This branch snapshot records the application changes since scaffold commit `c1ad2ed`. Earlier notes describe their status at the time of verification.
+Updated 16 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
 
 **Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
 
 ## Commit verification
 
 15 December 2026. Lint, formatting, type checking and the Webpack production build passed on Node.js 24. Turbopack failed to bind its CSS worker port. Browser and Atlas integration checks were not rerun for this commit. The machine-local `.mcp.json` is excluded.
+
+## Current branch verification
+
+16 December 2026. The latest application changes passed lint, formatting, type checking, storage checks for draft isolation and expiry, and a Webpack production build. The onboarding suite passed three tests, including the India calendar date boundary and wedding title persistence, before the draft change. The default Turbopack build failed to bind its local CSS worker port. Full Google reauthentication and draft recovery still need browser verification. Machine-local configuration and credentials are excluded from this branch update.
+
+## Stitch UI update
+
+16 December 2026. Reviewed all six onboarding and overview Stitch variants. Local changes add a standalone onboarding layout, two overview metrics, responsive event cards and a first-event empty state. The desktop onboarding panel uses the existing courtyard photograph because the exported image URL returned HTML. Existing auth and wedding writes are unchanged. Lint, formatting, type checking and the Webpack production build passed. The initial type check found stale generated route types after moving onboarding and passed after those types were cleared. The default Turbopack build still failed to bind its CSS worker port. Signed-in browser and Atlas checks were not rerun.
+
+16 December 2026. Started the local production preview from the Webpack build. The homepage returned HTTP 200, and signed-out visits to onboarding and overview redirected to login.
+
+16 December 2026. Reviewed the latest Stitch cultural inclusivity update against the six implemented routes. The landing preview still has tradition-specific sample wording, and onboarding still uses bride and groom labels. Overview displays the organiser’s actual event names. Events supports custom events alongside optional templates. The Stitch update did not show revised references for every implemented route. This was a design and source review. Application code and prior verification results are unchanged.
+
+16 December 2026. Updated the homepage copy and sample itinerary with inclusive celebration names, changed onboarding labels to first and second partner, and updated the overview empty-state example. The form still uses the existing wedding schema, so existing records need no migration. These changes are local. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port. The restarted local preview rendered the updated homepage and redirected signed-out onboarding requests to login. Signed-in onboarding was not retested.
+
+16 December 2026. Reproduced the Google sign-in error. Auth.js logged UntrustedHost when the production preview had no explicit origin. Restarted the local preview with AUTH_URL set to http://localhost:3000 and confirmed the auth providers endpoint returns HTTP 200. Signed-in onboarding verification is pending.
+
+16 December 2026. The browser surfaced a Google callback configuration error and the preview was offline on the next check. Restarted the preview with the explicit localhost auth origin. The providers endpoint returned HTTP 200. A successful Google callback and both rendered onboarding labels remain unverified.
+
+16 December 2026. Verified the rendered onboarding page in an isolated preview using a temporary authenticated account with no active wedding in the test database. The route returned HTTP 200 and both partner labels were associated with their corresponding inputs. The check used a database session and did not exercise Google OAuth.
+
+16 December 2026. Started a separate read-only local onboarding preview using a temporary account in the test database. The preview expires after 30 minutes.
+
+16 December 2026. Replaced the read-only onboarding preview with an interactive test preview that accepts wedding creation and serves the test dashboard. The preview is isolated to the test database and expires after 30 minutes. The onboarding integration suite passed both tests and the preview route returned HTTP 200. Browser submission was left for the user to try.
+
+16 December 2026. Applied the latest Stitch polish to the local onboarding and overview screens. The courtyard photo has the new caption, the overview sidebar brand text stacks cleanly, and desktop metric labels stay on one line. Both inclusive partner labels are retained. Lint, formatting, type checking and the Webpack build passed. The initial type generation failed under the bundled runtime due to native module signing and passed on standalone Node.js 24. Turbopack could not bind its CSS worker port. The latest polish was not checked in a signed-in browser.
+
+16 December 2026. Local onboarding now rejects past wedding dates in Asia/Kolkata and returns the error beneath the date field. Today and future dates are accepted. The three onboarding tests passed, including the IST midnight boundary. Lint, formatting, type checking and the Webpack production build passed. Turbopack could not bind its CSS worker port. The signed-in browser form was not retested.
+
+16 December 2026. Corrected the local Compass profile to use Atlas SRV discovery and removed a trailing username space. Compass listed the dev and test databases. The project ping passed. No application changes or commits for this fix. Lint, formatting, type checking and Webpack build passed. Turbopack failed to bind a port. Integration tests were not run.
+
+16 December 2026. Implemented the latest Stitch onboarding revision locally. An optional wedding title and editable suggestions appear above the partner fields. The saved title seeds the website and overview, with partner names as the fallback. Lint, formatting, types, three onboarding tests and the Webpack build passed. Turbopack could not bind its CSS worker port. Signed-in browser interactions were not retested.
+
+16 December 2026. Local onboarding drafts now expire 30 minutes after the last edit in the same tab. Welcome returns the same account to onboarding when it has a valid draft and no active wedding. Explicit sign-out and arrival at the active workspace clear the draft. Restored forms require manual submission. Storage checks passed for account isolation, expiry and cleanup. Lint, formatting, type checking and the Webpack build passed. Turbopack could not bind its CSS worker port. Browser sign-in and draft recovery were not retested end to end.
+
+## Chrome walkthrough on 16 December 2026
+
+Tested local changes beyond `f9b7543` at 390 and 1360 pixels. No application edits or commits from this walkthrough. Three disposable accounts exercised the private screens on port 3416 against the test database. Removed temporary records and stopped that preview.
+
+- Port 3000 served stale HTML referencing a stylesheet that returned 500. The courtyard image blocked Sign in. Restarted with the current build and explicit localhost origin. CSS returned 200 and Sign in reached Google. Account selection and the callback were skipped in this isolated browser.
+- Signed-out redirects, past-date rejection with retained values, same-day Wedding day status, future countdown, editable suggestions, custom title persistence, name fallback, draft restoration on refresh and clearing on logout passed. Separate accounts showed separate weddings. Back after logout led to login.
+- First-event navigation, Haldi scheduling at 00:15 IST, a custom draft, one scheduled and one draft on Overview, View all events and returning account access passed.
+- **Open title issue.** Choose the first sample suggestion before entering names, enter Alex and Jo and submit. The dashboard saves Sana & Ashu’s Wedding above Alex & Jo. Avoid saving sample names when suggestions change and preserve manual edits.
+- **Open scheduling issue.** Submitting spaces for the venue name clears the date, time and address alongside the invalid field. Retain valid values on retry.
+- Seven integration tests passed. Node 24 lint, formatting, typecheck and Webpack build passed on an isolated snapshot. Default build failed with a linked dependency directory and passed with local dependency files. Draft changes appeared during testing and were checked in the browser after a restart. The earlier automated results cover the snapshot taken before those changes.
 
 ## Progress
 

@@ -6,7 +6,7 @@ const features = [
   {
     title: "Event schedules",
     description:
-      "Plan Haldi, Mehendi, Sangeet, the wedding and reception with dates, venues and details for each event.",
+      "Plan your welcome dinner, wedding ceremony, reception and any celebrations that matter to you, with dates, venues and details for each event.",
   },
   {
     title: "Household RSVPs",

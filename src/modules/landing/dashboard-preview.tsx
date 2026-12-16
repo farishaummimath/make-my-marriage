@@ -1,7 +1,22 @@
 const events = [
-  { name: "Haldi", day: "Friday", time: "10:30 am", venue: "Garden courtyard" },
-  { name: "Sangeet", day: "Saturday", time: "7:00 pm", venue: "Grand lawn" },
-  { name: "Wedding", day: "Sunday", time: "4:15 pm", venue: "Lakeside mandap" },
+  {
+    name: "Welcome Dinner",
+    day: "Friday",
+    time: "6:30 pm",
+    venue: "Garden courtyard",
+  },
+  {
+    name: "Morning Celebration",
+    day: "Saturday",
+    time: "11:00 am",
+    venue: "Grand lawn",
+  },
+  {
+    name: "Main Ceremony",
+    day: "Sunday",
+    time: "4:15 pm",
+    venue: "Lakeside pavilion",
+  },
 ];
 
 const households = [

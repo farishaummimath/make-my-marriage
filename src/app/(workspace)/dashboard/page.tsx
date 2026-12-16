@@ -8,6 +8,7 @@ import {
   EventScheduleDetails,
 } from "@/modules/events/schedule-details";
 import { listActiveWeddingEvents } from "@/modules/events/service";
+import { OnboardingDraftRoute } from "@/modules/weddings/onboarding-draft-route";
 import { getActiveWedding } from "@/modules/weddings/service";
 
 const weddingDateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -27,6 +28,7 @@ export default async function Dashboard() {
   const wedding = await getActiveWedding(user.id);
   if (!wedding) redirect("/onboarding");
 
+  const couple = `${wedding.brideName} & ${wedding.groomName}`;
   const events = await listActiveWeddingEvents(user.id, wedding.id);
   const now = new Date();
   const date = new Date(`${wedding.weddingDate}T00:00:00Z`);
@@ -39,31 +41,33 @@ export default async function Dashboard() {
       Date.parse(event.startDateTime) > now.getTime(),
   );
   const metrics = [
-    { label: "Total events", value: events.length },
-    { label: "Upcoming events", value: scheduled.length },
+    { label: "Scheduled events", value: scheduled.length },
     {
-      label: "Event drafts",
+      label: "Drafts",
       value: events.filter((event) => event.status === "DRAFT").length,
     },
   ];
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-9">
-      <section
-        aria-labelledby="wedding-title"
-        className="rounded-2xl border border-[#eddfe4] bg-linear-to-br from-white via-white to-[#f8e9e5] p-5 sm:p-8"
-      >
+      <OnboardingDraftRoute accountId={user.id} hasActiveWedding />
+      <section aria-labelledby="wedding-title" className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#775c68]">
-              Wedding workspace
+            <p className="inline-flex rounded bg-[#f4e5d0] px-2.5 py-1 text-xs font-semibold text-[#624724]">
+              Wedding overview
             </p>
             <h1
               id="wedding-title"
               className="mt-2 font-serif text-4xl leading-tight tracking-tight wrap-break-word text-[#4c1c31] sm:text-6xl"
             >
-              {wedding.brideName} &amp; {wedding.groomName}
+              {wedding.title}
             </h1>
+            {wedding.title !== couple && (
+              <p className="mt-2 wrap-break-word text-sm text-[#66595e]">
+                {couple}
+              </p>
+            )}
             <p className="mt-3 text-sm leading-relaxed wrap-break-word text-[#66595e] sm:text-base">
               {wedding.location} ·{" "}
               <time dateTime={wedding.weddingDate}>
@@ -91,23 +95,23 @@ export default async function Dashboard() {
             </div>
           )}
         </div>
-        <div className="mt-6 border-t border-[#eadce0] pt-5">
+        <div className="mt-5">
           <Link
             href="/events#add-event"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#4c1c31] px-4 text-sm font-semibold text-white hover:bg-[#632842]"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md sm:w-auto bg-[#4c1c31] px-4 text-sm font-semibold text-white hover:bg-[#632842]"
           >
             <span aria-hidden="true">+</span> Add event
           </Link>
         </div>
       </section>
 
-      <dl className="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <dl className="grid grid-cols-2 gap-2.5 sm:gap-4">
         {metrics.map(({ label, value }) => (
           <div
             key={label}
             className="rounded-xl border border-[#eddfe4] bg-white p-3 sm:p-5"
           >
-            <dt className="text-xs leading-tight font-semibold text-[#66595e] sm:text-sm">
+            <dt className="text-xs leading-tight font-semibold text-[#66595e] sm:text-sm lg:whitespace-nowrap">
               {label}
             </dt>
             <dd className="mt-2 font-serif text-3xl text-[#4c1c31] sm:text-4xl">
@@ -117,10 +121,7 @@ export default async function Dashboard() {
         ))}
       </dl>
 
-      <section
-        aria-labelledby="events-heading"
-        className="rounded-2xl border border-[#eddfe4] bg-white p-5 sm:p-7"
-      >
+      <section aria-labelledby="events-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="events-heading"
@@ -136,15 +137,33 @@ export default async function Dashboard() {
           </Link>
         </div>
         {scheduled.length === 0 ? (
-          <p className="mt-5 rounded-xl bg-[#fcf5f8] p-4 text-sm text-[#66595e]">
-            No upcoming events.
-          </p>
+          <div className="rounded-xl border border-[#eddfe4] bg-white px-5 py-12 text-center sm:py-16">
+            <p className="font-serif text-3xl text-[#38061b]">
+              {events.length === 0
+                ? "No events scheduled yet"
+                : "No upcoming events"}
+            </p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-[#524346]">
+              {events.length === 0
+                ? "Start with a welcome dinner, your main ceremony, or any celebration you’re planning."
+                : "Open Events to schedule a draft or add another celebration."}
+            </p>
+            <Link
+              href="/events#add-event"
+              className="mt-5 inline-flex min-h-11 items-center rounded-md bg-[#38061b] px-4 text-sm font-semibold text-white hover:bg-[#521c30]"
+            >
+              {events.length === 0 ? "Add your first event" : "Add event"}
+            </Link>
+          </div>
         ) : (
-          <ul className="mt-3 divide-y divide-[#f0e5e9]">
+          <ul className="grid gap-3 md:grid-cols-2">
             {scheduled.slice(0, 5).map(
               (event) =>
                 event.startDateTime && (
-                  <li key={event.id} className="flex gap-4 py-4">
+                  <li
+                    key={event.id}
+                    className="flex min-w-0 gap-4 rounded-xl border border-[#eddfe4] bg-white p-4 sm:p-5"
+                  >
                     <EventDateBadge instant={event.startDateTime} />
                     <div className="min-w-0">
                       <p className="font-serif text-xl wrap-break-word">

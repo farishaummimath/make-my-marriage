@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { auth, isAuthConfigured } from "@/lib/auth";
-import { logout } from "@/modules/auth/actions";
+import { SignOutForm } from "@/modules/auth/sign-out-form";
+import { OnboardingDraftRoute } from "@/modules/weddings/onboarding-draft-route";
 import { getActiveWedding } from "@/modules/weddings/service";
 
 export const metadata: Metadata = { title: "Welcome | Make My Marriage" };
@@ -20,6 +21,10 @@ export default async function Welcome() {
   return (
     <main className="grid min-h-svh place-items-center bg-[#fcf6f6] px-5 py-12 text-[#432031]">
       <SessionRenewal />
+      <OnboardingDraftRoute
+        accountId={session.user.id}
+        hasActiveWedding={Boolean(wedding)}
+      />
       <section className="w-full max-w-md rounded-xl bg-white p-8 shadow-[0_12px_36px_#4c1c3110]">
         <Link href="/" className="text-sm font-semibold hover:underline">
           Make My Marriage
@@ -36,14 +41,14 @@ export default async function Welcome() {
         >
           {wedding ? "Open your dashboard" : "Create your wedding"}
         </Link>
-        <form action={logout}>
+        <SignOutForm>
           <button
             type="submit"
             className="mt-7 min-h-11 rounded-md bg-[#4c1c31] px-5 text-sm font-semibold text-white hover:bg-[#632842]"
           >
             Log out
           </button>
-        </form>
+        </SignOutForm>
       </section>
     </main>
   );

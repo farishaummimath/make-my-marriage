@@ -30,7 +30,7 @@ _Prepared from the product scope and decisions discussed._
 
 # 1. Product overview
 
-Make My Marriage is an all-in-one wedding management platform for Indian weddings. It gives the bride, groom and their family organisers one shared place to manage wedding events, tasks, shopping, expenses, guests, invitations, vendors, photos and livestream information.
+Make My Marriage is an all-in-one wedding management platform for Indian weddings. It gives the couple and their family organisers one shared place to manage wedding events, tasks, shopping, expenses, guests, invitations, vendors, photos and livestream information.
 
 Every wedding has its own management workspace and public wedding website. Organisers sign in with their own Google accounts. Guests do not need platform accounts: they can view the website, respond through personalised invitation links and upload photos through a QR-code upload page.
 
@@ -78,7 +78,7 @@ Every wedding has its own management workspace and public wedding website. Organ
 
 | **User type** | **Who they are**                                 | **Access**                                                                                                                            |
 | ------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Admin         | Bride and groom (primary users)                  | Full wedding access; create/edit wedding information; invite and remove organisers; manage members and roles.                         |
+| Admin         | The couple (primary users)                       | Full wedding access; create/edit wedding information; invite and remove organisers; manage members and roles.                         |
 | Manager       | Family members and other organisers              | Can manage wedding activities and content. Cannot invite, remove or change access for other organisers.                               |
 | Guest         | Invited family/friends or public website visitor | No account. Can view the public website, RSVP through a secure invitation link, and upload photos through an authorised QR/link page. |
 
@@ -86,7 +86,7 @@ Every wedding has its own management workspace and public wedding website. Organ
 
 - Organisers authenticate using their own Google accounts.
 
-- A wedding can have multiple Admins and Managers. The bride and groom are Admins; family organisers are Managers.
+- A wedding can have multiple Admins and Managers. Both partners are Admins; family organisers are Managers.
 
 - A Google account can be associated with only one active wedding, enforced in the database and API. Multiple accounts can belong to the same wedding.
 
@@ -110,7 +110,10 @@ P0 = required for the first usable release. P1 = valuable follow-on capability. 
 
 - Allow an eligible user to create one wedding workspace.
 
-- Capture bride and groom names, wedding date, location and description at setup, with cover image selection after upload.
+- Allow today or a future wedding date in Asia/Kolkata during creation. Show a date-field error for past dates.
+- Resume an unfinished setup in the same browser tab within 30 minutes of the last edit after the same account signs back in, provided it has no active wedding. Clear the draft on sign-out or creation and require manual submission after restoration.
+- Offer an optional wedding title with editable suggestions.
+- Capture both partners’ names, wedding date, location and description at setup, with cover image selection after upload.
 
 - Generate a unique public wedding URL and initialise the wedding website.
 
@@ -261,7 +264,7 @@ The Dashboard is the central control panel shown after an organiser signs in. It
 
 ## 5.1 Create a wedding and invite organisers
 
-> **1.** Bride or groom signs in with Google and creates a wedding workspace.
+> **1.** One partner signs in with Google and creates a wedding workspace.
 >
 > **2.** Creator enters couple and wedding details, chooses a theme and reviews the generated website.
 >
@@ -351,7 +354,7 @@ The following is a conceptual model, not a final database schema. Every wedding-
 
 # 9. Initial release acceptance checklist
 
-- A bride or groom can create a wedding using Google sign-in.
+- Either partner can create a wedding using Google sign-in.
 
 - The partner can join the same wedding as Admin; family organisers can join as Managers.
 

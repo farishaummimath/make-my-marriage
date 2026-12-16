@@ -13,15 +13,23 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-10 border-b border-[#eadce0] bg-[#fffafa] lg:flex lg:h-svh lg:flex-col lg:border-0 lg:bg-[#4c1c31] lg:text-[#fff5f0]">
         <Link
           href="/dashboard"
-          className="flex items-center gap-3 px-5 py-3 font-serif text-xl sm:px-8 lg:mx-5 lg:border-b lg:border-white/15 lg:px-0 lg:py-7"
+          className="flex items-center gap-3 px-5 py-3 sm:px-8 lg:mx-5 lg:border-b lg:border-white/15 lg:px-0 lg:py-7"
         >
           <Image
             src="/brand/make-my-marriage-emblem.png"
             alt=""
             width={40}
             height={40}
+            className="shrink-0"
           />
-          Make My Marriage
+          <span className="min-w-0">
+            <span className="block font-serif text-xl leading-tight">
+              Make My Marriage
+            </span>
+            <span className="mt-1 hidden text-xs leading-tight text-[#f2d9e2] lg:block">
+              Wedding Suite
+            </span>
+          </span>
         </Link>
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#eadce0] bg-[#fffafa] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:static lg:flex lg:flex-1 lg:border-0 lg:bg-transparent lg:p-4">
           <WorkspaceNavigation />
