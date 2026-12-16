@@ -53,6 +53,8 @@ Tested local changes beyond `f9b7543` at 390 and 1360 pixels. No application edi
 - **Open scheduling issue.** Submitting spaces for the venue name clears the date, time and address alongside the invalid field. Retain valid values on retry.
 - Seven integration tests passed. Node 24 lint, formatting, typecheck and Webpack build passed on an isolated snapshot. Default build failed with a linked dependency directory and passed with local dependency files. Draft changes appeared during testing and were checked in the browser after a restart. The earlier automated results cover the snapshot taken before those changes.
 
+16 December 2026. Browser verification passed for onboarding draft recovery in an isolated test database. Expiring the test session redirected onboarding to login. A fresh database session for the same account returned the same tab to onboarding and restored all five fields. The restored form remained editable and awaited manual submission. The test did not invoke Google OAuth.
+
 ## Progress
 
 | Area               | Status      | Evidence or remaining work                                                                                                                                                                                                                                                                                     |
