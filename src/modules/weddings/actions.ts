@@ -25,6 +25,13 @@ export async function saveWedding(
   const user = isAuthConfigured() ? (await auth())?.user : null;
   if (!user?.id || !user.email) redirect("/login");
 
+  if (form.get("onboardingAccountId") !== user.id) {
+    return {
+      message:
+        "Your signed-in account changed. Reload this page before creating a wedding.",
+    };
+  }
+
   const input = weddingSetupInput.safeParse({
     title: form.get("title") ?? undefined,
     brideName: form.get("brideName"),

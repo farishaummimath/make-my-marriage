@@ -65,6 +65,7 @@ export function WeddingSetupForm({
   return (
     <form action={action} className="mt-7 space-y-4">
       <input type="hidden" name="requestId" value={requestId} />
+      <input type="hidden" name="onboardingAccountId" value={accountId} />
       {restoredDraft && !edits && (
         <p role="status" className="text-sm text-[#524346]">
           Draft restored. Review your details before creating your wedding.
