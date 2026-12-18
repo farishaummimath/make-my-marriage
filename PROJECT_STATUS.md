@@ -57,6 +57,12 @@ Tested local changes beyond `f9b7543` at 390 and 1360 pixels. No application edi
 
 16 December 2026. Onboarding now rejects forms opened under a different account than the current session. A two-tab browser test opened the form as account A, switched the shared session to account B in the other tab and submitted the old form. The reload alert appeared and the test database recorded zero weddings and zero memberships for both accounts. The test switched isolated database sessions and did not exercise Google OAuth. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port.
 
+## Wedding editing and sign-in routing
+
+17 December 2026. Implemented Edit wedding details at /settings/wedding. Active Admins and Managers can save title, partner names, date, location and description. The server checks account and membership, detects stale edits, and preserves the wedding URL. In an isolated signed-in browser, verified Overview navigation, an inline error for a changed past date, preservation of form entries, a successful save with the historical date unchanged, a successful change to a future date, and Cancel discarding edits. The test database confirmed the URL slug stayed stable. All four wedding integration tests passed after fixing test module resolution and connection cleanup. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port. No live wedding data was used.
+
+17 December 2026. The post-sign-in route now redirects returning organisers to Overview and new organisers to onboarding. Browser testing with isolated accounts confirmed both destinations, redirection to login after session expiry, and same-tab restoration of all five onboarding fields after opening a fresh session for the same account. The restored form awaited manual submission. The test did not exercise Google OAuth. Lint, formatting, type checking and the Webpack build passed. Turbopack could not bind its CSS worker port.
+
 ## Signed-in homepage
 
 17 December 2026. The homepage now uses the signed-in account to show Overview or onboarding links in place of the sign-in and sample dashboard actions. Browser QA verified all three account states, including the signed-out sample and both signed-in destinations. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port. Restarted the port 3000 preview and verified the homepage responds.
@@ -80,7 +86,7 @@ Tested local changes beyond `f9b7543` at 390 and 1360 pixels. No application edi
 
 ## Next steps
 
-1. Verify the visible Google account chooser and confirm a returning sign-in reuses the original account and reaches `/welcome`.
+1. Verify the visible Google account chooser and confirm the Google callback routes returning organisers to Overview and new organisers to onboarding.
 2. Preserve scheduling fields after validation errors and retest the correction flow. Clarify which homepage features are planned.
 3. Add the versioned wedding API and organiser joining, then expand the dashboard as planning features are implemented.
 

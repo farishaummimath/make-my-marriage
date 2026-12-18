@@ -8,7 +8,7 @@ import {
   EventScheduleDetails,
 } from "@/modules/events/schedule-details";
 import { listActiveWeddingEvents } from "@/modules/events/service";
-import { OnboardingDraftRoute } from "@/modules/weddings/onboarding-draft-route";
+import { ClearOnboardingDraft } from "@/modules/weddings/clear-onboarding-draft";
 import { getActiveWedding } from "@/modules/weddings/service";
 
 const weddingDateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -20,7 +20,11 @@ const weddingCalendarFormat = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Kolkata",
 });
 
-export default async function Dashboard() {
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string }>;
+}) {
   await connection();
   const user = isAuthConfigured() ? (await auth())?.user : null;
   if (!user?.id) redirect("/login");
@@ -50,7 +54,15 @@ export default async function Dashboard() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-9">
-      <OnboardingDraftRoute accountId={user.id} hasActiveWedding />
+      <ClearOnboardingDraft accountId={user.id} />
+      {(await searchParams).saved === "details" && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+        >
+          Wedding details saved.
+        </p>
+      )}
       <section aria-labelledby="wedding-title" className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
@@ -95,12 +107,18 @@ export default async function Dashboard() {
             </div>
           )}
         </div>
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/events#add-event"
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md sm:w-auto bg-[#4c1c31] px-4 text-sm font-semibold text-white hover:bg-[#632842]"
           >
             <span aria-hidden="true">+</span> Add event
+          </Link>
+          <Link
+            href="/settings/wedding"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-[#ddc7cc] bg-white px-4 text-sm font-semibold text-[#521c30] hover:bg-[#fff0f4] sm:w-auto"
+          >
+            Edit wedding details
           </Link>
         </div>
       </section>

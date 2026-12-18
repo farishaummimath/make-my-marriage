@@ -2,7 +2,7 @@ import "./database.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { after, test } from "node:test";
 
 import mongoose from "mongoose";
 
@@ -13,10 +13,17 @@ registerHooks({
     return nextResolve(
       specifier === "@/lib/db"
         ? new URL("../../src/lib/db.ts", import.meta.url).href
-        : specifier,
+        : specifier === "./input" &&
+            context.parentURL?.endsWith("/weddings/service.ts")
+          ? new URL("./input.ts", context.parentURL).href
+          : specifier,
       context,
     );
   },
+});
+
+after(async () => {
+  await mongoose.disconnect();
 });
 
 const details = {
@@ -143,14 +150,96 @@ test(
         null,
       );
     } finally {
-      try {
-        if (db.databaseName === "make_my_marriage_test") {
-          await memberships.deleteMany({ userId });
-          await weddings.deleteMany({ createdBy: userId });
-        }
-      } finally {
-        await mongoose.disconnect();
+      if (db.databaseName === "make_my_marriage_test") {
+        await memberships.deleteMany({ userId });
+        await weddings.deleteMany({ createdBy: userId });
       }
+    }
+  },
+);
+
+test(
+  "wedding edits enforce membership, retain historical dates and preserve the slug",
+  {
+    skip: !process.env.MONGODB_URI,
+  },
+  async () => {
+    const { getDatabase } = await import("../../src/lib/db.ts");
+    const { updateWeddingDetails } =
+      await import("../../src/modules/weddings/service.ts");
+    const db = await getDatabase();
+    assert.equal(db.databaseName, "make_my_marriage_test");
+    const weddingId = new mongoose.Types.ObjectId();
+    const managerId = new mongoose.Types.ObjectId();
+    const strangerId = new mongoose.Types.ObjectId();
+    const weddings = db.collection("weddings");
+    const memberships = db.collection("memberships");
+    const oldDate = "2020-01-01";
+    const input = {
+      weddingId: weddingId.toHexString(),
+      version: 0,
+      title: "Updated title",
+      brideName: "First",
+      groomName: "Second",
+      weddingDate: oldDate,
+      location: "Kochi",
+      description: "Updated details",
+    };
+
+    try {
+      await weddings.insertOne({
+        _id: weddingId,
+        type: "REAL",
+        status: "ACTIVE",
+        weddingDate: oldDate,
+        slug: `edit-test-${weddingId}`,
+        bride: { name: "First", photoId: "keep" },
+        groom: { name: "Second" },
+        website: { title: "Original title" },
+      });
+      await memberships.insertOne({
+        weddingId,
+        userId: managerId,
+        role: "MANAGER",
+        status: "ACTIVE",
+        email: `edit-test-${managerId}@example.invalid`,
+      });
+      assert.equal(
+        await updateWeddingDetails(strangerId.toHexString(), input),
+        "unavailable",
+      );
+      assert.equal(
+        await updateWeddingDetails(managerId.toHexString(), {
+          ...input,
+          weddingDate: "2020-01-02",
+        }),
+        "past-date",
+      );
+      assert.equal(
+        await updateWeddingDetails(managerId.toHexString(), input),
+        "saved",
+      );
+      assert.equal(
+        await updateWeddingDetails(managerId.toHexString(), input),
+        "stale",
+      );
+      assert.equal(
+        await updateWeddingDetails(managerId.toHexString(), {
+          ...input,
+          version: 1,
+          weddingDate: details.weddingDate,
+        }),
+        "saved",
+      );
+      const saved = await weddings.findOne({ _id: weddingId });
+      assert.equal(saved.weddingDate, details.weddingDate);
+      assert.equal(saved.slug, `edit-test-${weddingId}`);
+      assert.equal(saved.bride.photoId, "keep");
+      assert.equal(saved.website.title, input.title);
+      assert.equal(saved.description, input.description);
+    } finally {
+      await memberships.deleteMany({ weddingId });
+      await weddings.deleteOne({ _id: weddingId });
     }
   },
 );

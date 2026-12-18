@@ -4,7 +4,11 @@ import { Types } from "mongoose";
 
 import { getDatabase } from "@/lib/db";
 
-import type { WeddingSetupInput } from "./input";
+import {
+  isTodayOrFutureWeddingDate,
+  type WeddingEditInput,
+  type WeddingSetupInput,
+} from "./input";
 
 type Wedding = {
   _id: Types.ObjectId;
@@ -14,6 +18,8 @@ type Wedding = {
   weddingDate: string;
   website?: { title?: string };
   location: string;
+  description?: string;
+  version?: number;
   slug: string;
   status: "ACTIVE" | "COMPLETED";
   createdBy: Types.ObjectId;
@@ -95,8 +101,73 @@ export async function getActiveWedding(accountId: string) {
     groomName: wedding.groom.name,
     weddingDate: wedding.weddingDate,
     location: wedding.location,
+    description: wedding.description ?? "",
+    version: wedding.version ?? 0,
     role: member.role,
   };
+}
+
+export async function updateWeddingDetails(
+  accountId: string,
+  {
+    weddingId,
+    version,
+    brideName,
+    groomName,
+    weddingDate,
+    location,
+    description,
+    title,
+  }: WeddingEditInput,
+) {
+  const { db, memberships, weddings } = await openCollections();
+  const scope = {
+    _id: new Types.ObjectId(weddingId),
+    type: "REAL",
+    status: "ACTIVE",
+  } as const;
+
+  return db.client.withSession((session) =>
+    session.withTransaction(async () => {
+      const member = await memberships.findOne(
+        {
+          weddingId: scope._id,
+          userId: new Types.ObjectId(accountId),
+          status: "ACTIVE",
+          role: { $in: ["ADMIN", "MANAGER"] },
+        },
+        { session },
+      );
+      if (!member) return "unavailable";
+
+      const wedding = await weddings.findOne(scope, { session });
+      if (!wedding) return "unavailable";
+      if ((wedding.version ?? 0) !== version) return "stale";
+      if (
+        weddingDate !== wedding.weddingDate &&
+        !isTodayOrFutureWeddingDate(weddingDate)
+      )
+        return "past-date";
+
+      await weddings.updateOne(
+        scope,
+        {
+          $set: {
+            "bride.name": brideName,
+            "groom.name": groomName,
+            "website.title": title || `${brideName} & ${groomName}`,
+            weddingDate,
+            location,
+            description,
+            updatedAt: new Date(),
+          },
+          $inc: { version: 1 },
+        },
+        { session },
+      );
+      return "saved";
+    }),
+  );
 }
 
 export async function createWedding(
