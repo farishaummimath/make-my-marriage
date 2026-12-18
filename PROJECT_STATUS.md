@@ -1,6 +1,6 @@
 # Make My Marriage V1 status
 
-Updated 17 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
+Updated 18 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
 
 **Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
 
@@ -56,6 +56,14 @@ Tested local changes beyond `f9b7543` at 390 and 1360 pixels. No application edi
 16 December 2026. Browser verification passed for onboarding draft recovery in an isolated test database. Expiring the test session redirected onboarding to login. A fresh database session for the same account returned the same tab to onboarding and restored all five fields. The restored form remained editable and awaited manual submission. The test did not invoke Google OAuth.
 
 16 December 2026. Onboarding now rejects forms opened under a different account than the current session. A two-tab browser test opened the form as account A, switched the shared session to account B in the other tab and submitted the old form. The reload alert appeared and the test database recorded zero weddings and zero memberships for both accounts. The test switched isolated database sessions and did not exercise Google OAuth. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port.
+
+## Signed-in homepage
+
+17 December 2026. The homepage now uses the signed-in account to show Overview or onboarding links in place of the sign-in and sample dashboard actions. Browser QA verified all three account states, including the signed-out sample and both signed-in destinations. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port. Restarted the port 3000 preview and verified the homepage responds.
+
+17 December 2026. Added a signed-in homepage account menu with a name greeting, initial, account email and sign-out. Browser QA with an isolated account verified that opening the menu shows the email and that signing out restores the public sign-in and dashboard preview. Lint, formatting, type checking and the Webpack build passed. Turbopack could not bind its CSS worker port. Restarted the local preview and verified the homepage responds.
+
+18 December 2026. Refined the signed-in homepage header. Dashboard and the compact account menu stay together, with secondary navigation below on narrow screens. The browser verified alignment, menu visibility and no horizontal overflow at 1280 and 390 pixels. Lint, formatting, type checking and Webpack build passed. Turbopack could not bind its CSS worker port. An initial preview restart encountered incomplete build artifacts. Restarted after the build completed and verified the signed-in homepage.
 
 ## Progress
 

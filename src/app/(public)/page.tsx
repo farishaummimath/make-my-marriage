@@ -1,6 +1,10 @@
-import { DashboardPreview } from "@/modules/landing/dashboard-preview";
 import Image from "next/image";
 import Link from "next/link";
+
+import { auth, isAuthConfigured } from "@/lib/auth";
+import { SignOutForm } from "@/modules/auth/sign-out-form";
+import { DashboardPreview } from "@/modules/landing/dashboard-preview";
+import { getActiveWedding } from "@/modules/weddings/service";
 
 const features = [
   {
@@ -71,43 +75,126 @@ const questions = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const user = isAuthConfigured() ? (await auth())?.user : null;
+  const signedIn = Boolean(user?.id && user.email);
+  const wedding = user?.id && signedIn ? await getActiveWedding(user.id) : null;
+  const nextStep = wedding
+    ? { href: "/dashboard", label: "Open your dashboard" }
+    : { href: "/onboarding", label: "Create your wedding" };
+  const displayName = user?.name?.trim();
+  const mainLink = signedIn
+    ? nextStep
+    : { href: "#dashboard-preview", label: "Explore the dashboard" };
+
   return (
     <div className="min-h-svh bg-[#fcfaf8] text-[#432031]">
       <header className="border-b border-[#eae1dc] bg-[#f7f2eb]">
         <nav
           aria-label="Main navigation"
-          className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-10"
+          className={
+            signedIn
+              ? "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-4 py-3 sm:gap-x-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:py-4"
+              : "mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-10"
+          }
         >
           <Link
             href="/"
-            className="flex items-center gap-3 font-serif text-xl sm:text-2xl"
+            className="flex min-w-0 items-center gap-2 font-serif text-lg leading-tight sm:gap-3 sm:text-2xl"
           >
             <Image
               src="/brand/make-my-marriage-emblem.png"
               alt=""
               width={36}
               height={36}
+              className="size-8 shrink-0 sm:size-9"
             />
-            Make My Marriage
+            <span>Make My Marriage</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
-            <a href="#features" className="hover:underline">
+          <div
+            className={
+              signedIn
+                ? "col-span-2 row-start-2 flex items-center gap-5 border-t border-[#eae1dc] pt-2 text-sm text-[#66595e] lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-0 lg:pt-0"
+                : "flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium"
+            }
+          >
+            <a
+              href="#features"
+              className="inline-flex min-h-9 items-center hover:text-[#521c30] hover:underline"
+            >
               Features
             </a>
-            <a href="#how-it-works" className="hover:underline">
+            <a
+              href="#how-it-works"
+              className="inline-flex min-h-9 items-center hover:text-[#521c30] hover:underline"
+            >
               How it works
             </a>
-            <a href="#dashboard-preview" className="hover:underline">
-              Dashboard
-            </a>
-            <Link
-              href="/login"
-              className="inline-flex min-h-10 items-center rounded-md bg-[#4c1c31] px-4 font-semibold text-white hover:bg-[#632842]"
-            >
-              Sign in
-            </Link>
+            {!signedIn && (
+              <>
+                <a href="#dashboard-preview" className="hover:underline">
+                  Dashboard preview
+                </a>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-10 items-center rounded-md bg-[#4c1c31] px-4 font-semibold text-white hover:bg-[#632842]"
+                >
+                  Sign in
+                </Link>
+              </>
+            )}
           </div>
+          {signedIn && (
+            <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-end gap-1.5 sm:gap-3 lg:col-start-3">
+              <Link
+                href={nextStep.href}
+                aria-label={nextStep.label}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md bg-[#4c1c31] px-3 text-sm font-semibold text-white hover:bg-[#632842] sm:px-4"
+              >
+                {wedding ? "Dashboard" : "Set up wedding"}
+              </Link>
+              <details className="group relative min-w-0">
+                <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 rounded-md border border-transparent px-1.5 text-sm text-[#521c30] hover:border-[#eae1dc] hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#521c30] sm:justify-start sm:px-2 [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eadde1] font-semibold"
+                  >
+                    {displayName
+                      ? Array.from(displayName)[0]?.toLocaleUpperCase()
+                      : "•"}
+                  </span>
+                  <span className="sr-only">Account menu</span>
+                  {displayName && (
+                    <span className="hidden max-w-28 truncate font-medium xl:inline">
+                      {displayName}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="hidden size-2 shrink-0 -translate-y-0.5 rotate-45 border-r border-b border-current group-open:translate-y-0.5 group-open:rotate-225 sm:block"
+                  />
+                </summary>
+                <div className="absolute right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-[#eae1dc] bg-white p-2 shadow-lg">
+                  <div className="border-b border-[#eae1dc] px-3 py-2">
+                    <p className="text-sm font-semibold wrap-break-word text-[#432031]">
+                      {displayName ? `Welcome, ${displayName}` : "Your account"}
+                    </p>
+                    <p className="mt-1 text-sm break-all text-[#66595e]">
+                      {user?.email}
+                    </p>
+                  </div>
+                  <SignOutForm>
+                    <button
+                      type="submit"
+                      className="mt-1 min-h-11 w-full rounded-md px-3 text-left text-sm font-semibold text-[#521c30] hover:bg-[#fff0f4] focus-visible:outline-2 focus-visible:outline-[#521c30]"
+                    >
+                      Sign out
+                    </button>
+                  </SignOutForm>
+                </div>
+              </details>
+            </div>
+          )}
         </nav>
       </header>
 
@@ -126,15 +213,16 @@ export default function Home() {
             One shared workspace for couples and families planning a multi-day
             Indian wedding.
           </p>
-          <a
-            href="#dashboard-preview"
+          <Link
+            href={mainLink.href}
             className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-md bg-[#4c1c31] px-6 text-sm font-semibold text-white hover:bg-[#632842]"
           >
-            Explore the dashboard <span aria-hidden="true">↓</span>
-          </a>
+            {mainLink.label}
+            {!signedIn && <span aria-hidden="true">↓</span>}
+          </Link>
         </section>
 
-        <DashboardPreview />
+        {!signedIn && <DashboardPreview />}
 
         <section
           id="features"
@@ -260,12 +348,12 @@ export default function Home() {
         >
           Every beautiful beginning starts somewhere.
         </h2>
-        <a
-          href="#dashboard-preview"
+        <Link
+          href={mainLink.href}
           className="mt-7 inline-flex min-h-12 items-center rounded-md bg-[#fff6ee] px-6 text-sm font-semibold text-[#4c1c31] hover:bg-white"
         >
-          Explore the dashboard
-        </a>
+          {mainLink.label}
+        </Link>
       </section>
 
       <footer className="border-t border-[#eae1dc] bg-[#f7f2eb]">
@@ -289,9 +377,9 @@ export default function Home() {
             <a href="#how-it-works" className="hover:underline">
               How it works
             </a>
-            <a href="#dashboard-preview" className="hover:underline">
-              Dashboard
-            </a>
+            <Link href={mainLink.href} className="hover:underline">
+              {signedIn ? nextStep.label : "Dashboard preview"}
+            </Link>
             <a href="#faq" className="hover:underline">
               FAQ
             </a>

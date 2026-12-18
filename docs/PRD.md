@@ -112,6 +112,7 @@ P0 = required for the first usable release. P1 = valuable follow-on capability. 
 
 - Allow today or a future wedding date in Asia/Kolkata during creation. Show a date-field error for past dates.
 - If the signed-in account changes while onboarding is open, reject submission and ask the organiser to reload under the current account.
+- Show signed-in visitors their workspace action on the homepage. Visitors with an active wedding can open Overview and other signed-in visitors can start onboarding. Keep the sample dashboard available to signed-out visitors.
 - Resume an unfinished setup in the same browser tab within 30 minutes of the last edit after the same account signs back in, provided it has no active wedding. Clear the draft on sign-out or creation and require manual submission after restoration.
 - Offer an optional wedding title with editable suggestions.
 - Capture both partners’ names, wedding date, location and description at setup, with cover image selection after upload.
