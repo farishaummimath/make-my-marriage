@@ -1,8 +1,24 @@
 # Make My Marriage V1 status
 
-Updated 19 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
+Updated 20 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
 
 **Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
+
+## Members and invitations release on 20 December 2026
+
+This change includes the Members screen, invitation delivery worker, Leave wedding, and invitation sign-in and acceptance. The latest Stitch project contains desktop and mobile Access Denied & Post-Leave designs. The shipped flow uses the existing onboarding page after leaving or losing workspace access.
+
+## Account identity and invitation entry on 20 December 2026
+
+Local changes show the authenticated account name and email in the workspace and onboarding headers. The invitation page prioritises Create account with Google, offers sign-in for returning users, and explains that opening the link alone does not create an account. Google receives the invited email as a sign-in hint. Each invitation has its own short-lived cookie and return reference.
+
+Checked the latest desktop and mobile Members, Invitation Acceptance, Overview and Edit Wedding Details screens in Stitch. The acceptance designs have a signed-in email state. No dedicated Leave wedding design was found in the project. Browser checks verified the account details on Overview at 390 and 1360 pixels, both invitation entry actions, separate references for two tabs and live Google sign-in returning to the original invitation. The existing test account correctly hit the active-wedding rule. First-time Google profile creation, acceptance of these disposable invitations, and live email delivery were outside this check. Removed the disposable records. Node.js 24 lint, formatting, type checking, the production build and all ten integration tests passed.
+
+## Leave wedding on 19 December 2026
+
+Local changes add a confirmation dialog under Wedding Settings. Leaving revokes the signed-in organiser’s own membership, keeps their Google session and redirects to onboarding. The wedding membership transaction prevents the last Admin from leaving.
+
+An isolated browser preview showed the last-Admin message, verified that Cancel kept the Manager in settings, and verified that Confirm leave redirected the Manager to onboarding. With the same session, Overview, Events, Members and Wedding Settings all redirected to onboarding. The database recorded the Manager as revoked and the Admin as active. Removed the disposable records and stopped the preview. Node.js 24 lint, formatting, type checking, the Turbopack build and all ten integration tests passed. Initial type checking flagged a widened result type that was corrected before the passing build. Live Google and Resend were outside this test. Changes are local.
 
 ## Invitation account switch on 19 December 2026
 

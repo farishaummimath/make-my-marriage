@@ -10,14 +10,17 @@ const destinations = [
   { href: "/events", label: "Events" },
 ] as const;
 
-export function WorkspaceNavigation() {
+export function WorkspaceNavigation({ showMembers }: { showMembers: boolean }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Workspace"
-      className="grid grid-cols-3 gap-1 lg:flex lg:flex-1 lg:flex-col"
+      className={`grid gap-1 lg:flex lg:flex-1 lg:flex-col ${showMembers ? "grid-cols-4" : "grid-cols-3"}`}
     >
-      {destinations.map(({ href, label }) => {
+      {(showMembers
+        ? [...destinations, { href: "/members", label: "Members" }]
+        : destinations
+      ).map(({ href, label }) => {
         const active = pathname === href;
         return (
           <Link

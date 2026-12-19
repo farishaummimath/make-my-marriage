@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { auth, isAuthConfigured } from "@/lib/auth";
+import { LeaveWeddingForm } from "@/modules/memberships/forms";
+import { hasOtherActiveAdmin } from "@/modules/memberships/service";
 import { WeddingEditForm } from "@/modules/weddings/edit-form";
 import { getActiveWedding } from "@/modules/weddings/service";
 
@@ -13,6 +15,9 @@ export default async function EditWeddingDetails() {
 
   const wedding = await getActiveWedding(user.id);
   if (!wedding) redirect("/onboarding");
+  const canLeave =
+    wedding.role === "MANAGER" ||
+    (await hasOtherActiveAdmin(user.id, wedding.id));
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-9">
@@ -31,6 +36,21 @@ export default async function EditWeddingDetails() {
           accountId={user.id}
           wedding={wedding}
         />
+      </section>
+      <section
+        className="mt-6 space-y-3 rounded-xl border border-[#eadce0] bg-white p-5 sm:p-9"
+        aria-labelledby="wedding-access"
+      >
+        <h2 id="wedding-access" className="font-serif text-3xl">
+          Wedding access
+        </h2>
+        {canLeave ? (
+          <LeaveWeddingForm accountId={user.id} weddingId={wedding.id} />
+        ) : (
+          <p className="text-sm">
+            The last Admin can’t leave. Make another member an Admin first.
+          </p>
+        )}
       </section>
     </main>
   );

@@ -91,6 +91,7 @@ Every wedding has its own management workspace and public wedding website. Organ
 - A Google account can be associated with only one active wedding, enforced in the database and API. Multiple accounts can belong to the same wedding.
 
 - Managers have broad access to wedding modules; only Admins can manage wedding membership and roles.
+- Admins and Managers can leave their own active wedding after confirmation. The last Admin must make another member an Admin before leaving. Leaving immediately ends workspace and history access.
 
 # 3. Feature scope and priorities
 
@@ -127,9 +128,9 @@ P0 = required for the first usable release. P1 = valuable follow-on capability. 
 
 ## 4.2 Organiser management · P0
 
-- Admins can invite family members/organisers by email; the invitee joins using their own Google account.
+- Admins can invite family members and organisers by email. The invite page offers account creation with Google and sign-in for existing users. Opening the link alone does not create a profile. Google sign-in uses the invited email and returns the recipient to the same invitation for explicit acceptance.
 
-- Admins can view members, resend invitations, remove members and manage Admin/Manager access.
+- Admins can view members, resend invitations, remove members and manage Admin/Manager access. Organiser invitation emails identify the wedding and the inviting organiser by name.
 
 - Managers can access wedding management modules but cannot manage the organiser list or change roles.
 

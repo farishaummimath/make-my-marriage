@@ -138,15 +138,40 @@ export async function listMembers(accountId: string, id: string) {
 
 let inviteIndexes: Promise<unknown> | undefined;
 
+export async function hasOtherActiveAdmin(accountId: string, id: string) {
+  const { members } = await collections();
+  return Boolean(
+    await members.findOne({
+      ...admin(new Types.ObjectId(id), accountId),
+      userId: { $ne: new Types.ObjectId(accountId) },
+    }),
+  );
+}
+
 export async function manageMember(
   accountId: string,
   id: string,
   command: MemberCommand,
-) {
+): Promise<
+  | "unavailable"
+  | "last-admin"
+  | "already-member"
+  | "duplicate"
+  | "email-unconfigured"
+  | "queued"
+  | "saved"
+> {
   const { db, members, weddings, users, jobs } = await collections();
   const weddingId = new Types.ObjectId(id);
-  if (!(await members.findOne(admin(weddingId, accountId))))
-    return "unavailable";
+  const actor =
+    command.operation === "leave"
+      ? ({
+          weddingId,
+          userId: new Types.ObjectId(accountId),
+          status: "ACTIVE",
+        } as const)
+      : admin(weddingId, accountId);
+  if (!(await members.findOne(actor))) return "unavailable";
   if (command.operation === "invite" || command.operation === "resend") {
     inviteIndexes ??= Promise.all([
       members.createIndex(
@@ -169,8 +194,8 @@ export async function manageMember(
   return db.client.withSession((session) =>
     session.withTransaction(async () => {
       const options = { session };
-      if (!(await members.findOne(admin(weddingId, accountId), options)))
-        return "unavailable";
+      const activeActor = await members.findOne(actor, options);
+      if (!activeActor) return "unavailable";
       // Serialize membership writes for this wedding, including acceptance and last-Admin checks.
       const lock = await weddings.updateOne(
         activeWedding(weddingId),
@@ -179,14 +204,21 @@ export async function manageMember(
       );
       if (!lock.matchedCount) return "unavailable";
       const now = new Date();
-      const target = await members.findOne(
-        command.operation === "invite"
-          ? { weddingId, email: command.email }
-          : { weddingId, _id: new Types.ObjectId(command.memberId) },
-        options,
-      );
+      const target =
+        command.operation === "leave"
+          ? activeActor
+          : await members.findOne(
+              command.operation === "invite"
+                ? { weddingId, email: command.email }
+                : { weddingId, _id: new Types.ObjectId(command.memberId) },
+              options,
+            );
 
-      if (command.operation === "role" || command.operation === "revoke") {
+      if (
+        command.operation === "role" ||
+        command.operation === "revoke" ||
+        command.operation === "leave"
+      ) {
         if (
           !target ||
           (command.operation === "role"
@@ -197,7 +229,7 @@ export async function manageMember(
         if (
           target.status === "ACTIVE" &&
           target.role === "ADMIN" &&
-          (command.operation === "revoke" || command.role === "MANAGER") &&
+          (command.operation !== "role" || command.role === "MANAGER") &&
           (await members.countDocuments(
             { weddingId, role: "ADMIN", status: "ACTIVE" },
             options,
@@ -350,7 +382,8 @@ export async function inspectInvitation(token: string, account?: Account) {
       wedding.website?.title || `${wedding.bride.name} & ${wedding.groom.name}`,
     role: member.role,
   };
-  if (!account) return { status: "sign-in", ...details } as const;
+  if (!account)
+    return { status: "sign-in", ...details, email: member.email } as const;
   if (account.email.trim().toLowerCase() !== member.email)
     return { status: "mismatch", ...details, email: member.email } as const;
   if (

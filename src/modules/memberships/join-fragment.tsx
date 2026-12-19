@@ -11,10 +11,14 @@ export function JoinFragment({ missing }: { missing: boolean }) {
     const fragment = window.location.hash.slice(1);
     if (!fragment) return;
     const token = new URLSearchParams(fragment).get("token") ?? fragment;
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
     void rememberInvitation(token)
-      .then((stored) => {
-        if (stored) window.location.replace("/join");
+      .then((reference) => {
+        if (reference) window.location.replace(`/join?invite=${reference}`);
         else setError(true);
       })
       .catch(() => setError(true));

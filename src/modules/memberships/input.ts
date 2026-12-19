@@ -5,6 +5,7 @@ export const objectId = z.string().regex(/^[a-f0-9]{24}$/);
 export const inviteToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 export const memberCommand = z.discriminatedUnion("operation", [
+  z.object({ operation: z.literal("leave"), confirmation: z.literal("yes") }),
   z.object({
     operation: z.literal("invite"),
     email: z.string().trim().toLowerCase().pipe(z.email().max(254)),

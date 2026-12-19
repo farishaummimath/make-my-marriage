@@ -80,7 +80,7 @@ Unique slug; partial unique gallery.shareTokenHash and demo.tokenHash; index (ty
 }
 ```
 
-Unique (weddingId,email); partial unique (weddingId,userId) for existing user IDs; partial unique invitation.tokenHash; index (weddingId,status); partial unique userId where status ACTIVE. One active wedding per organiser; retain history. Admin alone manages membership. Pending invite requires matching verified Google email, single-use token and a seven-day expiry check. Reissue expired invite in same record. No TTL on membership. Creator directly receives active Admin membership.
+Unique (weddingId,email); partial unique (weddingId,userId) for existing user IDs; partial unique invitation.tokenHash; index (weddingId,status); partial unique userId where status ACTIVE. One active wedding per organiser; retain history. Admin alone manages other organisers’ membership. Self-service leave changes the actor’s active membership to REVOKED and sets endedAt under the same wedding lock as other membership mutations. Pending invite requires matching verified Google email, single-use token and a seven-day expiry check. Reissue expired invite in same record. No TTL on membership. Creator directly receives active Admin membership.
 
 ## 6. events
 
@@ -180,13 +180,14 @@ Use an immutable final object key distinct from the presigned staging key. Uniqu
 ```typescript
 { weddingId: ObjectId, type: "MEMBER_INVITE" | "EVENT_INVITE",
   membershipId?: ObjectId, eventInvitationId?: ObjectId, recipientEmail: String,
+  inviteDetails?: { weddingTitle: String, inviterName: String },
   status: "PENDING" | "PROCESSING" | "SENT" | "FAILED" | "CANCELLED",
   attempts: Number = 0, scheduledAt: Date, lockedUntil?: Date,
   sentAt?: Date, providerMessageId?: String, lastError?: String,
   idempotencyKey: String, tokenVersion: Number, requestHash?: String, batchKey?: String }
 ```
 
-Unique idempotencyKey; indexes (status,scheduledAt), (status,lockedUntil), (weddingId,status). Exactly one reference based on type. Atomic claim and lock recovery. Proposed 10 emails per 5 minutes, 80/day, configurable. Three attempts total; retries after 5 and 15 minutes. Rate-limit delays do not consume attempts. Stop on permanent failure, expiry, revocation or cancelled/completed event. Manual resend new job. SENT means provider accepted, not delivered. No real demo emails. Decrypt the current versioned token only after revalidating the recipient and resource state.
+Unique idempotencyKey; indexes (status,scheduledAt), (status,lockedUntil), (weddingId,status). Exactly one reference based on type. New member invitation jobs store the wedding title and inviting organiser’s display name when queued so retries keep the same message. Atomic claim and lock recovery. Proposed 10 emails per 5 minutes, 80/day, configurable. Three attempts total; retries after 5 and 15 minutes. Rate-limit delays do not consume attempts. Stop on permanent failure, expiry, revocation or cancelled/completed event. Manual resend new job. SENT means provider accepted, not delivered. No real demo emails. Decrypt the current versioned token only after revalidating the recipient and resource state.
 
 ## 15. rateLimits
 

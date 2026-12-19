@@ -27,17 +27,18 @@ const outcomes = {
   ],
   "other-wedding": [
     "You already have an active wedding",
-    "Your current wedding must be completed before this account can join another wedding.",
+    "Leave your current wedding or have an Admin complete it before this account can join another wedding.",
   ],
 } as const;
 
 export default async function JoinPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; invite?: string }>;
 }) {
   await connection();
-  const [{ error }, view] = await Promise.all([searchParams, getJoinView()]);
+  const { error, invite: reference } = await searchParams;
+  const view = await getJoinView(reference);
   const invite = view?.invitation;
   return (
     <main className="grid min-h-svh place-items-center bg-[#fff8f8] px-4 py-8 text-[#432031]">
@@ -45,8 +46,13 @@ export default async function JoinPage({
         <Link href="/" className="font-serif text-xl">
           Make My Marriage
         </Link>
-        {!invite ? (
-          <h1 className="font-serif text-4xl">Workspace invitation</h1>
+        {!view || !invite ? (
+          <>
+            <h1 className="font-serif text-4xl">Workspace invitation</h1>
+            {reference && (
+              <p>Reopen the original invitation link to continue.</p>
+            )}
+          </>
         ) : "title" in invite ? (
           <>
             <h1 className="font-serif text-4xl">
@@ -59,11 +65,21 @@ export default async function JoinPage({
             {invite.status === "sign-in" && (
               <>
                 <p className="text-sm">
-                  Use the Google account that received the invitation. You’ll
-                  return here after signing in.
+                  Opening the invitation doesn’t create an account. Use the
+                  Google account that received the invitation. If you’re new,
+                  we’ll create your profile after Google verifies your email.
+                  You’ll then return here to accept the invitation.
                 </p>
-                <form action={signInForInvitation.bind(null, false)}>
-                  <button className={primary}>Continue with Google</button>
+                <form
+                  action={signInForInvitation.bind(null, view.reference, false)}
+                  className="space-y-2"
+                >
+                  <button className={primary}>
+                    Create account with Google
+                  </button>
+                  <button className="min-h-11 text-sm font-semibold underline">
+                    Already have an account? Sign in
+                  </button>
                 </form>
               </>
             )}
@@ -76,13 +92,21 @@ export default async function JoinPage({
             {invite.status === "ready" && view.account && (
               <>
                 <p className="text-sm">Signed in as {view.account.email}</p>
-                <form action={finishInvitation.bind(null, view.account.id)}>
+                <form
+                  action={finishInvitation.bind(
+                    null,
+                    view.reference,
+                    view.account.id,
+                  )}
+                >
                   <button className={primary}>Accept invitation</button>
                 </form>
               </>
             )}
             {invite.status !== "sign-in" && (
-              <form action={signInForInvitation.bind(null, true)}>
+              <form
+                action={signInForInvitation.bind(null, view.reference, true)}
+              >
                 <button className="min-h-11 text-sm font-semibold underline">
                   Switch account
                 </button>
@@ -96,7 +120,7 @@ export default async function JoinPage({
             </h1>
             <p>{outcomes[invite.status][1]}</p>
             {invite.status === "already-member" && (
-              <form action={dismissInvitation}>
+              <form action={dismissInvitation.bind(null, view.reference)}>
                 <button className={primary}>Go to Overview</button>
               </form>
             )}
@@ -111,7 +135,7 @@ export default async function JoinPage({
                 : "This invitation could not be accepted. Check its status and try again."}
           </p>
         )}
-        <JoinFragment missing={!invite} />
+        <JoinFragment missing={!reference && !invite} />
       </section>
     </main>
   );

@@ -4,6 +4,8 @@ Approved on 9 December 2026. The four design documents describe the correspondin
 
 ## Product
 
+- **Leave wedding.** An organiser can leave their active wedding after explicit confirmation. The last Admin must first make another member an Admin. Leaving revokes their membership and history access while keeping their Google session.
+
 - **Households and RSVP.** Each guest record represents a household, including households of one. Store family name, primary contact, contact details and family size. Each event invitation has an organiser-set cap up to that size. The contact accepts with a count or declines without signing in. Guest edits close 24 hours before the event. Admins can override while the wedding is active. Report household responses and confirmed attendees separately.
 - **Wedding creation date.** New weddings require today or a future date in Asia/Kolkata. Existing weddings retain their recorded dates.
 - **Post-sign-in destination.** Open Overview for the active wedding, or onboarding if the account has no active wedding.

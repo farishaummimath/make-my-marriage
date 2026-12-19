@@ -9,7 +9,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:check": "node scripts/check-db.mjs"
+    "db:check": "node scripts/check-db.mjs",
+    "email:process": "node --env-file=.env.local scripts/process-invitation-emails.mjs"
   },
   "engines": {
     "node": "24.x"
