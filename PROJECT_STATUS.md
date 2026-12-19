@@ -1,8 +1,14 @@
 # Make My Marriage V1 status
 
-Updated 18 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
+Updated 19 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest updates cover the Stitch refinements, inclusive copy, wedding title and date validation, and draft recovery. Earlier notes describe their status at the time of verification.
 
 **Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
+
+## Invitation account switch on 19 December 2026
+
+Verified the Switch account fix in Chrome with an active Sana & Ashu Admin session. Clicked Switch account without using Log out, selected the invited Manager in Google and returned to `/join`. The new session belonged to the invited account. The page correctly blocked acceptance because that account already had an active wedding. The disposable invitation and wedding were removed. The Chrome session remained on the Manager account. No email was sent.
+
+This commit includes the invitation acceptance route and its server dependencies. The Members screen and email worker are outside this commit. Lint, formatting, type checking and the Turbopack production build passed on an isolated snapshot of this commit.
 
 ## Commit verification
 
