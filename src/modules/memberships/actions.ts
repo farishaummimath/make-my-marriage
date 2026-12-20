@@ -55,7 +55,7 @@ export async function submitMemberAction(
   if (command.data.operation === "leave") {
     if (result === "saved") {
       revalidatePath("/", "layout");
-      redirect("/onboarding?left=1");
+      redirect("/wedding-access/left");
     }
     return {
       message:

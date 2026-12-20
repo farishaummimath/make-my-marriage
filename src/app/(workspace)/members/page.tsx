@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
-import { auth, isAuthConfigured } from "@/lib/auth";
 import { InviteMemberForm, MemberControls } from "@/modules/memberships/forms";
 import { listMembers } from "@/modules/memberships/service";
-import { getActiveWedding } from "@/modules/weddings/service";
+import { requireWorkspace } from "@/modules/weddings/workspace";
 
 const expiryDate = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -14,11 +12,7 @@ const expiryDate = new Intl.DateTimeFormat("en-IN", {
 const panel = "rounded-2xl border border-[#eddfe4] bg-white p-5 sm:p-7";
 
 export default async function MembersPage() {
-  await connection();
-  const user = isAuthConfigured() ? (await auth())?.user : null;
-  if (!user?.id) redirect("/login");
-  const wedding = await getActiveWedding(user.id);
-  if (!wedding) redirect("/onboarding");
+  const { user, wedding } = await requireWorkspace();
   if (wedding.role !== "ADMIN") redirect("/dashboard");
 
   const members = await listMembers(user.id, wedding.id);

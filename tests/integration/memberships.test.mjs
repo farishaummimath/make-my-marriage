@@ -30,8 +30,13 @@ test(
   async (context) => {
     const { createWedding, getActiveWedding } =
       await import("../../src/modules/weddings/service.ts");
-    const { acceptInvitation, inspectInvitation, listMembers, manageMember } =
-      await import("../../src/modules/memberships/service.ts");
+    const {
+      acceptInvitation,
+      getLatestRevokedMembership,
+      inspectInvitation,
+      listMembers,
+      manageMember,
+    } = await import("../../src/modules/memberships/service.ts");
     const { getDatabase } = await import("../../src/lib/db.ts");
     const db = await getDatabase();
     const key = randomBytes(32);
@@ -193,8 +198,13 @@ test(
     const leave = { operation: "leave", confirmation: "yes" };
     assert.equal(await manageMember(activeAdmin.id, id, leave), "last-admin");
     const manager = activeAdmin.id === admin.id ? recipient : admin;
+    assert.equal(await getLatestRevokedMembership(manager.id), null);
     assert.equal(await manageMember(manager.id, id, leave), "saved");
     assert.equal(await getActiveWedding(manager.id), null);
+    assert.deepEqual(await getLatestRevokedMembership(manager.id), {
+      left: true,
+    });
+    assert.equal(await getLatestRevokedMembership(activeAdmin.id), null);
     assert.equal(await manageMember(manager.id, id, leave), "unavailable");
     const former = await db.collection("memberships").findOne({
       weddingId: weddingIds[0],

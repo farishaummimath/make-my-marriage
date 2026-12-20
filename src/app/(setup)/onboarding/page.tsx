@@ -11,11 +11,7 @@ import { SignedInAccount } from "@/modules/auth/signed-in-account";
 import { getActiveWedding } from "@/modules/weddings/service";
 import { WeddingSetupForm } from "@/modules/weddings/setup-form";
 
-export default async function Onboarding({
-  searchParams,
-}: {
-  searchParams: Promise<{ left?: string }>;
-}) {
+export default async function Onboarding() {
   await connection();
   const user = isAuthConfigured() ? (await auth())?.user : null;
   if (!user?.id) redirect("/login");
@@ -52,14 +48,6 @@ export default async function Onboarding({
           <h1 className="font-serif text-4xl tracking-tight text-[#38061b] sm:text-5xl">
             Set up your wedding
           </h1>
-          {(await searchParams).left === "1" && (
-            <p
-              role="status"
-              className="mt-3 text-sm font-semibold text-[#521c30]"
-            >
-              You’ve left the wedding.
-            </p>
-          )}
           <p className="mt-3 text-sm text-[#524346]">
             Enter your wedding details to create your shared planning workspace.
           </p>

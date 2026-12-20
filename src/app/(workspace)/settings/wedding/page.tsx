@@ -1,20 +1,12 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
-import { auth, isAuthConfigured } from "@/lib/auth";
 import { LeaveWeddingForm } from "@/modules/memberships/forms";
 import { hasOtherActiveAdmin } from "@/modules/memberships/service";
 import { WeddingEditForm } from "@/modules/weddings/edit-form";
-import { getActiveWedding } from "@/modules/weddings/service";
+import { requireWorkspace } from "@/modules/weddings/workspace";
 
 export default async function EditWeddingDetails() {
-  await connection();
-  const user = isAuthConfigured() ? (await auth())?.user : null;
-  if (!user?.id) redirect("/login");
-
-  const wedding = await getActiveWedding(user.id);
-  if (!wedding) redirect("/onboarding");
+  const { user, wedding } = await requireWorkspace();
   const canLeave =
     wedding.role === "MANAGER" ||
     (await hasOtherActiveAdmin(user.id, wedding.id));

@@ -76,11 +76,11 @@ Unique slug; partial unique gallery.shareTokenHash and demo.tokenHash; index (ty
   status: "PENDING" | "ACTIVE" | "EXPIRED" | "REVOKED" | "COMPLETED",
   invitation?: { tokenHash?: String, encryptedToken?: EncryptedToken, tokenVersion: Number, invitedBy: ObjectId,
     invitedAt: Date, expiresAt: Date, acceptedAt?: Date },
-  joinedAt?: Date, endedAt?: Date
+  joinedAt?: Date, endedAt?: Date, endedReason?: "LEFT"
 }
 ```
 
-Unique (weddingId,email); partial unique (weddingId,userId) for existing user IDs; partial unique invitation.tokenHash; index (weddingId,status); partial unique userId where status ACTIVE. One active wedding per organiser; retain history. Admin alone manages other organisers’ membership. Self-service leave changes the actor’s active membership to REVOKED and sets endedAt under the same wedding lock as other membership mutations. Pending invite requires matching verified Google email, single-use token and a seven-day expiry check. Reissue expired invite in same record. No TTL on membership. Creator directly receives active Admin membership.
+Unique (weddingId,email); partial unique (weddingId,userId) for existing user IDs; partial unique invitation.tokenHash; index (weddingId,status); partial unique userId where status ACTIVE. One active wedding per organiser; retain history. Admin alone manages other organisers’ membership. Self-service leave changes the actor’s active membership to REVOKED and sets endedAt and endedReason LEFT under the same wedding lock as other membership mutations. Pending invite requires matching verified Google email, single-use token and a seven-day expiry check. Reissue expired invite in same record. No TTL on membership. Creator directly receives active Admin membership.
 
 ## 6. events
 

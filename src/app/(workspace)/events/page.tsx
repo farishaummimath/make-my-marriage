@@ -1,21 +1,13 @@
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
-
-import { auth, isAuthConfigured } from "@/lib/auth";
 import { EventDraftForm, ScheduleEventForm } from "@/modules/events/forms";
 import {
   EventDateBadge,
   EventScheduleDetails,
 } from "@/modules/events/schedule-details";
 import { listActiveWeddingEvents } from "@/modules/events/service";
-import { getActiveWedding } from "@/modules/weddings/service";
+import { requireWorkspace } from "@/modules/weddings/workspace";
 
 export default async function Events() {
-  await connection();
-  const user = isAuthConfigured() ? (await auth())?.user : null;
-  if (!user?.id) redirect("/login");
-  const wedding = await getActiveWedding(user.id);
-  if (!wedding) redirect("/onboarding");
+  const { user, wedding } = await requireWorkspace();
 
   const events = await listActiveWeddingEvents(user.id, wedding.id);
 

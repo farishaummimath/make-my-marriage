@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
-import { auth, isAuthConfigured } from "@/lib/auth";
 import {
   EventDateBadge,
   EventScheduleDetails,
 } from "@/modules/events/schedule-details";
 import { listActiveWeddingEvents } from "@/modules/events/service";
 import { ClearOnboardingDraft } from "@/modules/weddings/clear-onboarding-draft";
-import { getActiveWedding } from "@/modules/weddings/service";
+import { requireWorkspace } from "@/modules/weddings/workspace";
 
 const weddingDateFormat = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "long",
@@ -25,12 +22,7 @@ export default async function Dashboard({
 }: {
   searchParams: Promise<{ saved?: string }>;
 }) {
-  await connection();
-  const user = isAuthConfigured() ? (await auth())?.user : null;
-  if (!user?.id) redirect("/login");
-
-  const wedding = await getActiveWedding(user.id);
-  if (!wedding) redirect("/onboarding");
+  const { user, wedding } = await requireWorkspace();
 
   const couple = `${wedding.brideName} & ${wedding.groomName}`;
   const events = await listActiveWeddingEvents(user.id, wedding.id);

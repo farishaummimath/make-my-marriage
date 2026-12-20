@@ -4,6 +4,12 @@ Updated 20 December 2026. Branch snapshot for `chore/v1-scaffold`. The latest up
 
 **Current focus** is the Stitch-aligned organiser workspace. The responsive dashboard and Events have been verified in a local production preview, and onboarding uses the same workspace styling.
 
+## Access Denied and Post-Leave on 20 December 2026
+
+The app implements the Stitch access cards. Confirmed self-leave opens Post-Leave with Create a New Wedding and Return to Home. Accounts with revoked membership and no other active wedding see Access Denied on private workspace routes. New organisers still reach onboarding. The last-Admin check remains part of the membership transaction.
+
+An isolated browser preview verified Admin removal, the resulting Access Denied screen, voluntary Manager leave and the Post-Leave screen at 390 and 1360 pixels. Both exit links worked. Overview, Events, Members and Wedding Settings denied access after leave, while the last Admin stayed active and had no Leave wedding button. Disposable records were removed. Lint, formatting, type checking, the Turbopack production build and all ten tests passed on Node.js 24. Initial type checking and the first build flagged an optional user ID in the shared workspace context, which was corrected. The first browser pass logged a dynamic-rendering diagnostic. The final build explicitly renders the protected routes on request. The last-Admin, Post-Leave and Access Denied retest passed without that diagnostic. The localhost preview was updated.
+
 ## Members and invitations release on 20 December 2026
 
 This change includes the Members screen, invitation delivery worker, Leave wedding, and invitation sign-in and acceptance. The latest Stitch project contains desktop and mobile Access Denied & Post-Leave designs. The shipped flow uses the existing onboarding page after leaving or losing workspace access.

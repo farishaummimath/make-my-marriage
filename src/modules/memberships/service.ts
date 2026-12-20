@@ -33,6 +33,7 @@ type Member = {
   invitation?: Invite;
   joinedAt?: Date;
   endedAt?: Date;
+  endedReason?: "LEFT";
 };
 
 const hashToken = (token: string) =>
@@ -137,6 +138,15 @@ export async function listMembers(accountId: string, id: string) {
 }
 
 let inviteIndexes: Promise<unknown> | undefined;
+
+export async function getLatestRevokedMembership(accountId: string) {
+  const { members } = await collections();
+  const membership = await members.findOne(
+    { userId: new Types.ObjectId(accountId), status: "REVOKED" },
+    { sort: { endedAt: -1, _id: -1 }, projection: { endedReason: 1 } },
+  );
+  return membership ? { left: membership.endedReason === "LEFT" } : null;
+}
 
 export async function hasOtherActiveAdmin(accountId: string, id: string) {
   const { members } = await collections();
@@ -248,8 +258,19 @@ export async function manageMember(
           await members.updateOne(
             scope,
             {
-              $set: { status: "REVOKED", endedAt: now },
-              $unset: { "invitation.encryptedToken": "" },
+              $set: {
+                status: "REVOKED",
+                endedAt: now,
+                ...(command.operation === "leave"
+                  ? { endedReason: "LEFT" as const }
+                  : {}),
+              },
+              $unset: {
+                "invitation.encryptedToken": "",
+                ...(command.operation === "revoke"
+                  ? { endedReason: "" as const }
+                  : {}),
+              },
             },
             options,
           );
@@ -438,7 +459,11 @@ export async function acceptInvitation(token: string, account: Account) {
               joinedAt: now,
               "invitation.acceptedAt": now,
             },
-            $unset: { endedAt: "", "invitation.encryptedToken": "" },
+            $unset: {
+              endedAt: "",
+              endedReason: "",
+              "invitation.encryptedToken": "",
+            },
           },
           options,
         );
